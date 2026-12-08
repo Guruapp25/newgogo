@@ -192,9 +192,15 @@ html[data-theme="graphite"] select option{background:#24292e;color:white}
 html[data-theme="graphite"] .analysis{background:linear-gradient(#3c444b,#171a1e);border-color:#aeb8c2;border-bottom-color:#77818a;box-shadow:0 3px 8px #0008;}
 html[data-theme="graphite"] .analysis small{color:#d9e3e8;}
 @media (orientation:landscape) and (max-height:680px){.stage,.stage.compact{max-width:820px}.controls,.stage.compact .controls{grid-template-columns:1fr;align-self:center;gap:8px}.analysis{min-height:42px}.picker{min-height:42px}}
+
+.reset-switch{position:fixed;z-index:5;top:calc(env(safe-area-inset-top,0px) + 3px);left:calc(env(safe-area-inset-left,0px) + 5px);width:36px;height:36px;padding:0;border:0;background:transparent;display:grid;place-items:center;cursor:pointer;color:#143b65;opacity:.72}
+.reset-switch svg{width:15px;height:15px;display:block}
+.reset-switch:hover,.reset-switch:focus-visible{opacity:1}
+html[data-theme="graphite"] .reset-switch{color:#c3cbd2}
 </style>
 </head>
 <body>
+<button type="button" class="reset-switch" id="reset-switch" aria-label="Clear field" title="Clear field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 1-2.34-5.66L20 8M20 3v5h-5"/></svg></button>
 <button type="button" class="theme-switch" id="theme-switch" aria-label="Switch visual theme" aria-pressed="false" title="Switch visual theme"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor"/></svg></button>
 <main class="app">
   <section class="stage" aria-label="Mines game">
@@ -312,6 +318,7 @@ document.getElementById('analysis').addEventListener('click',()=>{
   });
   mines.disabled=false;
 });
+document.getElementById('reset-switch').addEventListener('click', resetBoard);
 mines.addEventListener('change', resetBoard);
 window.addEventListener('resize', applyLayout, {passive:true});
 applyLayout();
