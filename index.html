@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#2496ef">
+<meta name="theme-color" content="#2089ef">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
@@ -30,7 +30,9 @@
   --radius:clamp(14px,3vmin,22px);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background-color:#2089ef}
+html{color-scheme:light;min-height:100%;min-height:-webkit-fill-available}
+body{min-height:100%;min-height:100dvh}
 body{
   font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   background:linear-gradient(155deg,#75caff 0%,#3fa9ff 43%,#2089ef 100%);
@@ -40,7 +42,7 @@ body{
 button,select{font:inherit;touch-action:manipulation}
 button:focus-visible,select:focus-visible{outline:3px solid rgba(255,255,255,.9);outline-offset:2px}
 .app{
-  width:100%;height:100%;
+  width:100%;height:100%;min-height:100dvh;
   display:grid;place-items:center;
   padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
 }
@@ -172,9 +174,36 @@ select option{background:#176dbb;color:#fff}
   .controls{grid-column:2;grid-row:1;grid-template-columns:1fr;align-self:start}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Home Screen web app: paint the root canvas, including the bottom safe area. */
+.stage{color-scheme:dark}
+@media (display-mode:standalone), (display-mode:fullscreen){
+  html,body{height:100%;min-height:100vh;background-color:#2089ef}
+  body{background-image:linear-gradient(155deg,#75caff 0%,#3fa9ff 43%,#2089ef 100%);background-repeat:no-repeat}
+  .app{height:100%;min-height:0}
+}
+
+/* Theme switch: small but with a comfortable touch target. */
+.theme-switch{position:fixed;z-index:5;top:calc(env(safe-area-inset-top,0px) + 3px);right:calc(env(safe-area-inset-right,0px) + 5px);width:36px;height:36px;padding:0;border:0;background:transparent;display:grid;place-items:center;cursor:pointer;color:#143b65;opacity:.72}
+.theme-switch svg{width:15px;height:15px;display:block}
+.theme-switch:hover,.theme-switch:focus-visible{opacity:1}
+/* Graphite theme. The root is painted too, including iOS safe areas. */
+html[data-theme="graphite"],html[data-theme="graphite"] body{background-color:#0a0c0d;color-scheme:dark}
+html[data-theme="graphite"] body{background-image:linear-gradient(155deg,#242729 0%,#111315 46%,#080a0b 100%);background-repeat:no-repeat}
+html[data-theme="graphite"] .theme-switch{color:#c3cbd2}
+html[data-theme="graphite"] .boardWrap{background:linear-gradient(150deg,#222527,#101213);border:1px solid #494d51;box-shadow:0 12px 30px #0008,inset 0 1px 0 #ffffff13}
+html[data-theme="graphite"] .tile{border:1px solid #e1e6eb;border-bottom:clamp(5px,1.8vmin,11px) solid #aeb8c2;border-radius:clamp(11px,3vmin,24px);background:linear-gradient(155deg,#555b61 0%,#363b40 25%,#25292e 56%,#171a1e 100%);box-shadow:inset 0 0 0 2px #15181b,inset 0 0 0 3px #89949e,0 3px 4px #000c;}
+html[data-theme="graphite"] .tile::before{inset:5px;border:1px solid #a6b0bb44;background:linear-gradient(165deg,#ffffff16,transparent 45%);}
+html[data-theme="graphite"] .tile.safe{background:radial-gradient(ellipse at center,#073b2c 0%,#07503a 52%,#009d71 85%,#004b39 100%);border-color:#09c994;border-bottom-color:#aeb8c2;box-shadow:inset 0 0 0 2px #004a38,inset 0 0 0 3px #14c99b,inset 0 0 12px #00e9a277,0 3px 5px #000a;}
+html[data-theme="graphite"] .tile.safe svg{width:96%;height:96%;inset:2%}
+html[data-theme="graphite"] .tile.mine{background:linear-gradient(155deg,#34383c,#16181b);border-color:#d4dde2;border-bottom-color:#aeb8c2;box-shadow:inset 0 0 0 2px #16191c,inset 0 0 0 3px #89949e,0 3px 5px #000a;}
+html[data-theme="graphite"] .picker{background:linear-gradient(#373d43,#15191d);border-color:#a3adb7;box-shadow:inset 0 0 0 1px #636d78,0 4px 12px #0007}
+html[data-theme="graphite"] select option{background:#24292e;color:white}
+
 </style>
 </head>
 <body>
+<button type="button" class="theme-switch" id="theme-switch" aria-label="Switch visual theme" aria-pressed="false" title="Switch visual theme"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor"/></svg></button>
 <main class="app">
   <section class="stage" aria-label="Mines game">
     <div class="boardWrap">
@@ -228,6 +257,20 @@ const mines = document.getElementById('mines');
 const stage = document.querySelector('.stage');
 const star = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 5 L63 33 L95 36 L71 58 L78 91 L50 75 L22 91 L29 58 L5 36 L37 33 Z" fill="#fff438" stroke="#713000" stroke-width="6" stroke-linejoin="round" paint-order="stroke fill"/><path d="M50 5 L63 33 L95 36 L71 58 L78 91 L50 75 L22 91 L29 58 L5 36 L37 33 Z" fill="none" stroke="#713000" stroke-width="3.5" stroke-linejoin="round"/></svg>';
 const bomb = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M16 16 L84 84 M84 16 L16 84" fill="none" stroke="#fff0ee" stroke-width="23" stroke-linecap="round"/><path d="M16 16 L84 84 M84 16 L16 84" fill="none" stroke="#ff2028" stroke-width="17" stroke-linecap="round"/></svg>';
+const greenCircle = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="32" fill="none" stroke="#00ff87" stroke-width="15" opacity=".55" style="filter:blur(5px)"/><circle cx="50" cy="50" r="32" fill="none" stroke="#00e99a" stroke-width="9"/><circle cx="50" cy="50" r="32" fill="none" stroke="#75ffd0" stroke-width="5.5"/><circle cx="50" cy="50" r="32" fill="none" stroke="#d5fff1" stroke-width="2"/></svg>';
+const themeButton=document.getElementById('theme-switch');
+let theme='blue';
+try{if(localStorage.getItem('mines-visual-theme')==='graphite') theme='graphite';}catch(_){}
+function safeSymbol(){return theme==='graphite'?greenCircle:star;}
+function applyTheme(){
+  document.documentElement.dataset.theme=theme;
+  document.querySelector('meta[name="theme-color"]').content=theme==='graphite'?'#0a0c0d':'#2089ef';
+  themeButton.setAttribute('aria-pressed',String(theme==='graphite'));
+  for(const tile of board.querySelectorAll('.tile.safe')) tile.innerHTML=safeSymbol();
+  try{localStorage.setItem('mines-visual-theme',theme);}catch(_){}
+}
+themeButton.addEventListener('click',()=>{theme=theme==='graphite'?'blue':'graphite';applyTheme();});
+applyTheme();
 mines.value='1';
 let tiles=[];
 let opened=0;
@@ -270,7 +313,7 @@ function resetBoard(){
 function reveal(tile){
   if(!active || tile.classList.contains('safe') || tile.classList.contains('mine')) return;
   tile.classList.add('safe');
-  tile.innerHTML=star;
+  tile.innerHTML=safeSymbol();
   tile.disabled=true;
   opened++;
 
