@@ -163,6 +163,10 @@ select option{background:#176dbb;color:#fff}
   body{background-image:linear-gradient(155deg,#75caff 0%,#3fa9ff 43%,#2089ef 100%);background-repeat:no-repeat}
   .app{height:100%;min-height:0}
 }
+@media (display-mode:standalone), (display-mode:fullscreen){
+  html[data-theme="vice"],html[data-theme="vice"] body{background-color:#2e1040}
+  html[data-theme="vice"] body{background-image:linear-gradient(180deg,#ffa34f 0%,#ff7a73 18%,#ff56a7 42%,#8d4cff 72%,#36d8ff 100%);background-repeat:no-repeat}
+}
 
 /* Theme switch: small but with a comfortable touch target. */
 .theme-switch{position:fixed;z-index:5;top:calc(env(safe-area-inset-top,0px) + 3px);right:calc(env(safe-area-inset-right,0px) + 5px);width:36px;height:36px;padding:0;border:0;background:transparent;display:grid;place-items:center;cursor:pointer;color:#143b65;opacity:.72}
@@ -191,12 +195,27 @@ html[data-theme="graphite"] select option{background:#24292e;color:white}
 .stage{max-width:min(560px,calc(100vh - 165px));max-width:min(560px,calc(100dvh - 165px));}
 html[data-theme="graphite"] .analysis{background:linear-gradient(#3c444b,#171a1e);border-color:#aeb8c2;border-bottom-color:#77818a;box-shadow:0 3px 8px #0008;}
 html[data-theme="graphite"] .analysis small{color:#d9e3e8;}
+html[data-theme="vice"] .analysis{background:linear-gradient(165deg,#9a45dd,#4c2778);border-color:#ffc0e7;border-bottom-color:#6d2291;box-shadow:0 4px 14px rgba(0,0,0,.28),0 0 16px rgba(255,92,168,.2);}
 @media (orientation:landscape) and (max-height:680px){.stage,.stage.compact{max-width:820px}.controls,.stage.compact .controls{grid-template-columns:1fr;align-self:center;gap:8px}.analysis{min-height:42px}.picker{min-height:42px}}
 
 .reset-switch{position:fixed;z-index:5;top:calc(env(safe-area-inset-top,0px) + 3px);left:calc(env(safe-area-inset-left,0px) + 5px);width:36px;height:36px;padding:0;border:0;background:transparent;display:grid;place-items:center;cursor:pointer;color:#143b65;opacity:.72}
 .reset-switch svg{width:15px;height:15px;display:block}
 .reset-switch:hover,.reset-switch:focus-visible{opacity:1}
 html[data-theme="graphite"] .reset-switch{color:#c3cbd2}
+
+/* Neon tropical theme inspired by GTA 6 color mood (no logos). */
+html[data-theme="vice"],html[data-theme="vice"] body{background-color:#2e1040;color-scheme:dark}
+html[data-theme="vice"] body{background-image:linear-gradient(180deg,#ffa34f 0%,#ff7a73 18%,#ff56a7 42%,#8d4cff 72%,#36d8ff 100%);background-repeat:no-repeat}
+html[data-theme="vice"] .theme-switch,html[data-theme="vice"] .reset-switch{color:#ffe3f4}
+html[data-theme="vice"] .boardWrap{background:linear-gradient(180deg,rgba(79,28,119,.96),rgba(31,16,55,.98));border:1px solid #ffb2db;box-shadow:0 14px 34px rgba(0,0,0,.42),0 0 30px rgba(255,92,168,.22),0 0 18px rgba(54,216,255,.12),inset 0 1px 0 rgba(255,255,255,.16)}
+html[data-theme="vice"] .tile{border:2px solid #ffc0e7;border-bottom:4px solid #4b1f66;border-radius:clamp(10px,2.2vmin,18px);background:linear-gradient(155deg,#7e40b9 0%,#522a83 38%,#2b1650 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.16),0 3px 8px rgba(15,3,28,.48)}
+html[data-theme="vice"] .tile::before{border-color:rgba(255,209,235,.2);background:linear-gradient(165deg,rgba(255,255,255,.08),transparent 45%)}
+html[data-theme="vice"] .tile.safe{background:linear-gradient(145deg,#ffc44b 0%,#ff9640 28%,#ff5aa8 68%,#ef3acf 100%);border-color:#ffd9ad;border-bottom-color:#a11f5b;box-shadow:inset 0 1px 0 rgba(255,255,255,.48),0 8px 22px rgba(255,88,152,.34),0 0 16px rgba(255,182,69,.28)}
+html[data-theme="vice"] .tile.mine{background:linear-gradient(155deg,#482255,#23112f);border-color:#ffbfd9;border-bottom-color:#631d34;box-shadow:inset 0 1px 0 rgba(255,255,255,.11),0 5px 14px rgba(0,0,0,.28)}
+html[data-theme="vice"] .picker{background:linear-gradient(180deg,#8d44cf,#4b2678);border-color:#ffc0e7;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 5px 16px rgba(0,0,0,.22),0 0 12px rgba(255,92,168,.12)}
+html[data-theme="vice"] .picker::after{border-right-color:#ffe6f5;border-bottom-color:#ffe6f5}
+html[data-theme="vice"] select{color:#fff5fb}
+html[data-theme="vice"] select option{background:#48286c;color:#fff}
 </style>
 </head>
 <body>
@@ -255,18 +274,25 @@ const stage = document.querySelector('.stage');
 const star = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 5 L63 33 L95 36 L71 58 L78 91 L50 75 L22 91 L29 58 L5 36 L37 33 Z" fill="#fff438" stroke="#713000" stroke-width="6" stroke-linejoin="round" paint-order="stroke fill"/><path d="M50 5 L63 33 L95 36 L71 58 L78 91 L50 75 L22 91 L29 58 L5 36 L37 33 Z" fill="none" stroke="#713000" stroke-width="3.5" stroke-linejoin="round"/></svg>';
 const bomb = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M16 16 L84 84 M84 16 L16 84" fill="none" stroke="#fff0ee" stroke-width="23" stroke-linecap="round"/><path d="M16 16 L84 84 M84 16 L16 84" fill="none" stroke="#ff2028" stroke-width="17" stroke-linecap="round"/></svg>';
 const greenCircle = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="32" fill="none" stroke="#00ff87" stroke-width="15" opacity=".55" style="filter:blur(5px)"/><circle cx="50" cy="50" r="32" fill="none" stroke="#00e99a" stroke-width="9"/><circle cx="50" cy="50" r="32" fill="none" stroke="#75ffd0" stroke-width="5.5"/><circle cx="50" cy="50" r="32" fill="none" stroke="#d5fff1" stroke-width="2"/></svg>';
+const viceStar = '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><filter id="viceGlow" x="-60%" y="-60%" width="220%" height="220%"><feDropShadow dx="0" dy="0" stdDeviation="3.5" flood-color="#ff4ea0" flood-opacity=".55"/><feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#32d8ff" flood-opacity=".35"/></filter><linearGradient id="viceFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff6d8"/><stop offset="55%" stop-color="#ffd976"/><stop offset="100%" stop-color="#ffb649"/></linearGradient></defs><path d="M50 6 L61 34 L91 36 L68 55 L75 86 L50 71 L25 86 L32 55 L9 36 L39 34 Z" fill="url(#viceFill)" stroke="#ff4fa3" stroke-width="6.5" stroke-linejoin="round" filter="url(#viceGlow)"/><path d="M50 12 L58 32 L79 34 L63 48 L68 69 L50 59 L32 69 L37 48 L21 34 L42 32 Z" fill="rgba(255,255,255,.18)"/><path d="M50 14 L56 28" stroke="#fffdf4" stroke-width="4" stroke-linecap="round" stroke-opacity=".8"/></svg>';
 const themeButton=document.getElementById('theme-switch');
+const THEMES=['blue','graphite','vice'];
 let theme='blue';
-try{if(localStorage.getItem('mines-visual-theme')==='graphite') theme='graphite';}catch(_){}
-function safeSymbol(){return theme==='graphite'?greenCircle:star;}
+try{const stored=localStorage.getItem('mines-visual-theme'); if(THEMES.includes(stored)) theme=stored;}catch(_){}
+function safeSymbol(){return theme==='graphite' ? greenCircle : (theme==='vice' ? viceStar : star);}
 function applyTheme(){
   document.documentElement.dataset.theme=theme;
-  document.querySelector('meta[name="theme-color"]').content=theme==='graphite'?'#0a0c0d':'#2089ef';
-  themeButton.setAttribute('aria-pressed',String(theme==='graphite'));
+  const themeColor = theme==='graphite' ? '#0a0c0d' : (theme==='vice' ? '#7c35b8' : '#2089ef');
+  document.querySelector('meta[name="theme-color"]').content=themeColor;
+  themeButton.setAttribute('aria-pressed',String(theme!=='blue'));
   for(const tile of board.querySelectorAll('.tile.safe')) tile.innerHTML=safeSymbol();
   try{localStorage.setItem('mines-visual-theme',theme);}catch(_){}
 }
-themeButton.addEventListener('click',()=>{theme=theme==='graphite'?'blue':'graphite';applyTheme();});
+themeButton.addEventListener('click',()=>{
+  const index = THEMES.indexOf(theme);
+  theme = THEMES[(index+1)%THEMES.length];
+  applyTheme();
+});
 applyTheme();
 mines.value='1';
 let tiles=[];
