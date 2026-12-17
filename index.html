@@ -272,9 +272,23 @@ html[data-theme="cyan"] :is(.reset-switch,.money-switch){color:#c3cbd2}
 .money-switch .off-line{display:none}
 .money-switch[aria-pressed="false"] .off-line{display:block}
 html[data-theme="graphite"] .money-switch{color:#c3cbd2}
+
+.counter-switch,.currency-switch,.amount-switch{position:fixed;z-index:5;top:calc(env(safe-area-inset-top,0px) + 3px);width:36px;height:36px;padding:0;border:0;background:transparent;color:#143b65;font-size:12px;font-weight:800;opacity:.85;cursor:pointer}
+.amount-switch{right:calc(env(safe-area-inset-right,0px) + 205px)}
+.counter-switch{right:calc(env(safe-area-inset-right,0px) + 165px)}
+.currency-switch{right:calc(env(safe-area-inset-right,0px) + 125px)}
+html:not([data-theme="blue"]) :is(.counter-switch,.currency-switch,.amount-switch){color:#c3cbd2}
+html[data-theme="light"] :is(.counter-switch,.currency-switch,.amount-switch){color:#234e7e}
+.counter-switch[aria-pressed="false"]{text-decoration:line-through}
+.start{position:relative;color:white;font-size:clamp(16px,5vmin,30px);font-weight:850;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #0006}
+.start.has-counter::before{display:none}
+.start.has-counter:disabled{opacity:1}
 </style>
 </head>
 <body>
+<button type="button" class="amount-switch" id="amount-switch" aria-label="Cycle starting amount">1000</button>
+<button type="button" class="counter-switch" id="counter-switch" aria-label="Toggle practice counter">123</button>
+<button type="button" class="currency-switch" id="currency-switch" aria-label="Cycle practice currency label">INR</button>
 <button type="button" class="money-switch" id="money-switch" aria-label="Toggle money animation" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path class="off-line" d="M3 3L21 21" stroke-width="3"/></svg></button>
 <button type="button" class="reset-switch" id="reset-switch" aria-label="Clear field" title="Clear field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 1-2.34-5.66L20 8M20 3v5h-5"/></svg></button>
 <button type="button" class="theme-switch" id="theme-switch" aria-label="Switch visual theme" aria-pressed="false" title="Switch visual theme"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor"/></svg></button>
@@ -360,6 +374,27 @@ let tiles=[];
 let opened=0;
 let target=24;
 let active=false;
+const counterSwitch=document.getElementById('counter-switch');
+const currencySwitch=document.getElementById('currency-switch');
+const amountSwitch=document.getElementById('amount-switch');
+const amounts=[10,50,100,1000];
+let baseAmount=1000;
+try{const saved=Number(localStorage.getItem('practice-base-amount'));if(amounts.includes(saved))baseAmount=saved;}catch(_){}
+const currencies=['INR','RUB','USD',''];
+let counterEnabled=true, currency='INR';
+try{counterEnabled=localStorage.getItem('practice-counter')!=='off';const saved=localStorage.getItem('practice-currency');if(currencies.includes(saved))currency=saved;}catch(_){}
+function updateCounter(){
+ counterSwitch.setAttribute('aria-pressed',String(counterEnabled));
+ amountSwitch.textContent=String(baseAmount);
+ currencySwitch.textContent=currency||'—';
+ const show=counterEnabled&&opened>0;
+ start.classList.toggle('has-counter',show);
+ start.textContent=show?String(Math.round(([1000, 1430, 1900, 2430, 3020, 3650, 4340, 5080, 5870, 6710, 7610, 8560, 9560, 10610, 11710, 12870, 14080, 15340, 16650, 18020, 19430, 20900, 22430, 24000])[Math.min(opened,24)-1])*baseAmount/1000)+currency:'';
+}
+amountSwitch.addEventListener('click',()=>{baseAmount=amounts[(amounts.indexOf(baseAmount)+1)%amounts.length];try{localStorage.setItem('practice-base-amount',String(baseAmount));}catch(_){}updateCounter();});
+counterSwitch.addEventListener('click',()=>{counterEnabled=!counterEnabled;try{localStorage.setItem('practice-counter',counterEnabled?'on':'off');}catch(_){}updateCounter();});
+currencySwitch.addEventListener('click',()=>{currency=currencies[(currencies.indexOf(currency)+1)%currencies.length];try{localStorage.setItem('practice-currency',currency);}catch(_){}updateCounter();});
+
 
 function applyLayout(){
   const compact = window.matchMedia('(orientation: landscape) and (max-height: 680px)').matches;
@@ -407,6 +442,7 @@ function resetBoard(){
   clearMoney();
   active=false;
   opened=0;
+  updateCounter();
   target=25-Number(mines.value);
   buildBoard();
   mines.disabled=false;
@@ -419,6 +455,7 @@ function reveal(tile){
   tile.innerHTML=safeSymbol();
   tile.disabled=true;
   opened++;
+  updateCounter();
 
   if(opened>=target){
     active=false;
