@@ -256,6 +256,33 @@ html[data-theme="cyan"] .picker{background:linear-gradient(#373d43,#15191d);bord
 html[data-theme="cyan"] select option{background:#24292e;color:white}
 html[data-theme="cyan"] :is(.reset-switch){color:#c3cbd2}
 html[data-theme="cyan"] .analysis{background:linear-gradient(#3c444b,#171a1e);border-color:#aeb8c2;border-bottom-color:#77818a;box-shadow:0 3px 8px #0008;}
+
+/* Cosmetic row sweep; the generated board is revealed only after the sweep. */
+:root{--scan-color:#52d9ff;--scan-tint:rgba(82,217,255,.36)}
+html[data-theme="graphite"]{--scan-color:#00ff87;--scan-tint:rgba(0,255,135,.38)}
+html[data-theme="pink"]{--scan-color:#ff38b5;--scan-tint:rgba(255,0,168,.38)}
+html[data-theme="yellow"]{--scan-color:#fff000;--scan-tint:rgba(255,240,0,.38)}
+html[data-theme="cyan"]{--scan-color:#00dfff;--scan-tint:rgba(0,223,255,.38)}
+html[data-theme="light"]{--scan-color:#007bff;--scan-tint:rgba(0,123,255,.32)}
+.tile.scanning{
+  outline:2px solid var(--scan-color);outline-offset:-2px;
+  filter:brightness(1.22);
+  transition:none;
+}
+.tile.scanning::before{
+  display:block;inset:0;border:0;border-radius:inherit;
+  background:linear-gradient(180deg,var(--scan-tint),transparent 90%);
+  box-shadow:inset 0 0 18px var(--scan-color);
+  z-index:1;
+}
+.tile.scanning::after{
+  position:absolute;display:block;left:0;right:0;top:0;height:3px;padding:0;
+  background:var(--scan-color);box-shadow:0 0 10px 3px var(--scan-color);
+  z-index:2;animation:scan-sweep .155s linear both;
+}
+@keyframes scan-sweep{from{top:0}to{top:calc(100% - 3px)}}
+.analysis[aria-busy="true"]{cursor:default}
+
 </style>
 </head>
 <body>
@@ -363,29 +390,57 @@ function buildBoard(){
   }
 }
 
+const analysisButton=document.getElementById('analysis');
+const SCAN_ROW_MS=155;
+let scanTimer=null;
+let scanRun=0;
 function resetBoard(){
+  scanRun++;
+  if(scanTimer!==null){clearTimeout(scanTimer);scanTimer=null;}
   buildBoard();
   mines.disabled=false;
+  analysisButton.disabled=false;
+  analysisButton.removeAttribute('aria-busy');
+  board.removeAttribute('aria-busy');
 }
 
-document.getElementById('analysis').addEventListener('click',()=>{
-  // Generate a new independent, local random layout. No external game data.
+analysisButton.addEventListener('click',()=>{
+  // Generate an independent, local random layout. No external game data.
   requestFullscreen();
   resetBoard();
+  const run=scanRun;
   const order=Array.from({length:tiles.length},(_,i)=>i);
   for(let i=order.length-1;i>0;i--){
     const j=Math.floor(Math.random()*(i+1));
     [order[i],order[j]]=[order[j],order[i]];
   }
   const minePositions=new Set(order.slice(0,Number(mines.value)));
-  tiles.forEach((tile,i)=>{
-    const isMine=minePositions.has(i);
-    tile.classList.add(isMine?'mine':'safe');
-    tile.innerHTML=isMine?bomb:safeSymbol();
-    tile.setAttribute('aria-label',`Simulated cell ${i+1}: ${isMine?'mine':'safe'}`);
-    tile.disabled=true;
-  });
-  mines.disabled=false;
+  mines.disabled=true;
+  analysisButton.disabled=true;
+  analysisButton.setAttribute('aria-busy','true');
+  board.setAttribute('aria-busy','true');
+  function scanRow(row){
+    if(run!==scanRun)return;
+    tiles.forEach(tile=>tile.classList.remove('scanning'));
+    if(row===5){
+      scanTimer=null;
+      tiles.forEach((tile,i)=>{
+        const isMine=minePositions.has(i);
+        tile.classList.add(isMine?'mine':'safe');
+        tile.innerHTML=isMine?bomb:safeSymbol();
+        tile.setAttribute('aria-label',`Simulated cell ${i+1}: ${isMine?'mine':'safe'}`);
+        tile.disabled=true;
+      });
+      mines.disabled=false;
+      analysisButton.disabled=false;
+      analysisButton.removeAttribute('aria-busy');
+      board.removeAttribute('aria-busy');
+      return;
+    }
+    tiles.slice(row*5,row*5+5).forEach(tile=>tile.classList.add('scanning'));
+    scanTimer=setTimeout(()=>scanRow(row+1),SCAN_ROW_MS);
+  }
+  scanRow(0);
 });
 document.getElementById('reset-switch').addEventListener('click', resetBoard);
 mines.addEventListener('change', resetBoard);
