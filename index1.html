@@ -278,7 +278,7 @@ html[data-theme="light"]{--scan-color:#007bff;--scan-tint:rgba(0,123,255,.32)}
 .tile.scanning::after{
   position:absolute;display:block;left:0;right:0;top:0;height:3px;padding:0;
   background:var(--scan-color);box-shadow:0 0 10px 3px var(--scan-color);
-  z-index:2;animation:scan-sweep .155s linear both;
+  z-index:2;animation:scan-sweep .260s linear both;
 }
 @keyframes scan-sweep{from{top:0}to{top:calc(100% - 3px)}}
 .analysis[aria-busy="true"]{cursor:default}
@@ -391,7 +391,7 @@ function buildBoard(){
 }
 
 const analysisButton=document.getElementById('analysis');
-const SCAN_ROW_MS=155;
+const SCAN_ROW_MS=260;
 let scanTimer=null;
 let scanRun=0;
 function resetBoard(){
